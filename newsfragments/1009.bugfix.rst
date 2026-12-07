@@ -1,0 +1,3 @@
+Make ``query_binary_values`` raise, like ``read_binary_values``, when the
+instrument does not report the block length and ``data_points`` is not given,
+instead of silently returning no values.

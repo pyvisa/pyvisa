@@ -598,7 +598,8 @@ class MessageBasedResource(Resource):
         data_points : int, optional
              Number of points expected in the block. This is used only if the
              instrument does not report it itself. This will be converted in a
-             number of bytes based on the datatype. Defaults to 0.
+             number of bytes based on the datatype. Defaults to -1, which
+             raises a ValueError if the instrument does not report the length.
         chunk_size : int, optional
             Size of the chunks to read from the device. Using larger chunks may
             be faster for large amount of data.
@@ -764,7 +765,7 @@ class MessageBasedResource(Resource):
         delay: Optional[float] = None,
         header_fmt: util.BINARY_HEADERS = "ieee",
         expect_termination: bool = True,
-        data_points: int = 0,
+        data_points: int = -1,
         chunk_size: Optional[int] = None,
         monitoring_interface: Optional[SupportsUpdate] = None,
         length_before_block: Optional[int] = None,
@@ -796,7 +797,8 @@ class MessageBasedResource(Resource):
         data_points : int, optional
              Number of points expected in the block. This is used only if the
              instrument does not report it itself. This will be converted in a
-             number of bytes based on the datatype. Defaults to 0.
+             number of bytes based on the datatype. Defaults to -1, which
+             raises a ValueError if the instrument does not report the length.
         chunk_size : int, optional
             Size of the chunks to read from the device. Using larger chunks may
             be faster for large amount of data.
