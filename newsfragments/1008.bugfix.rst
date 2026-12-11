@@ -1,0 +1,3 @@
+Restore the read termination after ``read(termination=...)`` or
+``read_termination_context`` raises, for example on a timeout, instead of
+leaving the temporary termination on the resource.

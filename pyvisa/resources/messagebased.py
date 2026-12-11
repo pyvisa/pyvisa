@@ -853,8 +853,10 @@ class MessageBasedResource(Resource):
     def read_termination_context(self, new_termination: Optional[str]) -> Iterator:
         term = self.read_termination
         self.read_termination = new_termination
-        yield
-        self.read_termination = term
+        try:
+            yield
+        finally:
+            self.read_termination = term
 
     def flush(self, mask: constants.BufferOperation) -> None:
         """Manually clears the specified buffers.

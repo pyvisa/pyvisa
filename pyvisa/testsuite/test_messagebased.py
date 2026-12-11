@@ -6,7 +6,7 @@ import struct
 
 import pytest
 
-from pyvisa import constants
+from pyvisa import constants, errors
 from pyvisa.resources.messagebased import MessageBasedResource
 
 
@@ -64,3 +64,38 @@ def test_read_hp_block_whose_length_contains_the_termchar(
 
     assert read == values
     assert resource.visalib.data == b""
+
+
+class FakeTimeoutLibrary:
+    """Record attribute changes and time out on every read."""
+
+    def __init__(self) -> None:
+        self.attributes: dict = {}
+
+    def ignore_warning(self, session, *warnings_constants):
+        return contextlib.nullcontext()
+
+    def set_attribute(self, session, attribute, value):
+        self.attributes[attribute] = value
+        return constants.StatusCode.success
+
+    def read(self, session, count):
+        raise errors.VisaIOError(constants.StatusCode.error_timeout)
+
+
+def test_read_restores_termination_when_the_read_fails():
+    resource = MessageBasedResource.__new__(MessageBasedResource)
+    resource.visalib = FakeTimeoutLibrary()
+    resource.session = 1
+    resource._resource_name = "TEST"
+    try:
+        resource.read_termination = "\n"
+        with pytest.raises(errors.VisaIOError):
+            resource.read(termination="\r")
+    finally:
+        resource.session = None
+
+    assert resource.read_termination == "\n"
+    assert resource.visalib.attributes[constants.ResourceAttribute.termchar] == ord(
+        "\n"
+    )
