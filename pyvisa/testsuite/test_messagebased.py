@@ -99,3 +99,47 @@ def test_read_restores_termination_when_the_read_fails():
     assert resource.visalib.attributes[constants.ResourceAttribute.termchar] == ord(
         "\n"
     )
+
+
+def _fake_resource(stream):
+    resource = MessageBasedResource.__new__(MessageBasedResource)
+    resource.visalib = FakeTermcharLibrary(stream, b"\n")
+    resource.session = 1
+    resource._resource_name = "TEST"
+    resource._read_termination = "\n"
+    resource.query_delay = 0.0
+    resource.write = lambda message: None
+    return resource
+
+
+@pytest.mark.parametrize("method", ["read", "query"])
+@pytest.mark.parametrize("header_fmt, header", [("ieee", b"#0"), ("empty", b"")])
+def test_binary_values_unreported_length_requires_data_points(
+    method, header_fmt, header
+):
+    data = struct.pack("<6h", 1, 2, 3, 4, 5, 6)
+    resource = _fake_resource(header + data + b"\n")
+    try:
+        with pytest.raises(ValueError, match="data_points"):
+            if method == "read":
+                resource.read_binary_values(datatype="h", header_fmt=header_fmt)
+            else:
+                resource.query_binary_values(
+                    "CURV?", datatype="h", header_fmt=header_fmt
+                )
+    finally:
+        resource.session = None
+
+
+@pytest.mark.parametrize("method", ["read", "query"])
+def test_binary_values_reported_empty_block(method):
+    resource = _fake_resource(b"#10\n")
+    try:
+        if method == "read":
+            read = resource.read_binary_values(datatype="h")
+        else:
+            read = resource.query_binary_values("CURV?", datatype="h")
+    finally:
+        resource.session = None
+
+    assert read == []
