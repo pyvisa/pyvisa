@@ -133,6 +133,32 @@ class TestHighlevel(BaseTestCase):
         ):
             assert parsed == value
 
+    def test_ignore_warning_after_error(self):
+        """A failed operation must not suppress warnings on later calls."""
+        lib = highlevel.VisaLibraryBase("warning-after-error")
+        status = constants.StatusCode.success_max_count_read
+
+        with pytest.raises(errors.VisaIOError):
+            with lib.ignore_warning(1, status):
+                lib.handle_return_value(1, constants.StatusCode.error_timeout)
+
+        with pytest.warns(errors.VisaIOWarning):
+            lib.handle_return_value(1, status)
+
+    def test_ignore_warning_nested(self, recwarn):
+        """Leaving an inner context must preserve the outer suppression."""
+        lib = highlevel.VisaLibraryBase("nested-warning")
+        status = constants.StatusCode.success_max_count_read
+
+        with lib.ignore_warning(1, status):
+            with lib.ignore_warning(1, status):
+                lib.handle_return_value(1, status)
+            lib.handle_return_value(1, status)
+            assert not recwarn
+
+        with pytest.warns(errors.VisaIOWarning):
+            lib.handle_return_value(1, status)
+
     def test_base_class_parse_resource_error(self):
         """Test errors in the base class implementation of parse_resource."""
         lib = highlevel.VisaLibraryBase("test")

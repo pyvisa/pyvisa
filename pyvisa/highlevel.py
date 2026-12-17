@@ -297,9 +297,13 @@ class VisaLibraryBase(object):
             Constants identifying the warnings to ignore.
 
         """
-        self._ignore_warning_in_session[session].update(warnings_constants)
-        yield
-        self._ignore_warning_in_session[session].difference_update(warnings_constants)
+        ignored = self._ignore_warning_in_session[session]
+        added = set(warnings_constants).difference(ignored)
+        ignored.update(added)
+        try:
+            yield
+        finally:
+            ignored.difference_update(added)
 
     def install_visa_handler(
         self,
