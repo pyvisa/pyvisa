@@ -1,0 +1,2 @@
+Restore session warnings when an operation inside ``ignore_warning()`` raises.
+Nested contexts now keep warnings suppressed until the outer context exits.
