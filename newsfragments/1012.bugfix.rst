@@ -1,0 +1,3 @@
+Return the USB interface number for ``VI_ATTR_USB_INTFC_NUM`` and the PXI
+interface number for ``VI_ATTR_INTF_NUM`` in ``filter2`` queries, instead of the
+board number and an attribute lookup on an opened resource.

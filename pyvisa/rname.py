@@ -822,10 +822,12 @@ class _AttrGetter:
 
     def __getattr__(self, item):  # noqa: C901
         if item == "VI_ATTR_INTF_NUM":
-            try:
-                return int(self.parsed.board)
-            except AttributeError:
-                return int(self.interface)
+            # PXI names the board "interface"; VICP has neither.
+            board = getattr(
+                self.parsed, "board", getattr(self.parsed, "interface", None)
+            )
+            if board is not None:
+                return int(board)
         elif item == "VI_ATTR_MANF_ID":
             if not isinstance(self.parsed, (USBInstr, USBRaw)):
                 raise self.raise_missing_attr(item)
@@ -845,7 +847,7 @@ class _AttrGetter:
             if not isinstance(self.parsed, (USBInstr, USBRaw)):
                 raise self.raise_missing_attr(item)
             else:
-                return int(self.parsed.board)
+                return int(self.parsed.usb_interface_number)
         elif item == "VI_ATTR_TCPIP_ADDR":
             if not isinstance(self.parsed, (TCPIPInstr, TCPIPSocket)):
                 raise self.raise_missing_attr(item)
