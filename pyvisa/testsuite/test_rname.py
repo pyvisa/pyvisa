@@ -681,7 +681,7 @@ class TestFilters(BaseTestCase):
         self._test_filter2('?*{VI_ATTR_MANF_ID == "0x1111"}', 3)
         self._test_filter2('?*{VI_ATTR_MODEL_CODE == "0x2223"}', 4)
         self._test_filter2('?*{VI_ATTR_USB_SERIAL_NUM == "0x1234"}', 4)
-        self._test_filter2("?*{VI_ATTR_USB_INTFC_NUM == 0}", 4)
+        self._test_filter2("?*{VI_ATTR_USB_INTFC_NUM == 0}", 3, 4)
         self._test_filter2('?*{VI_ATTR_TCPIP_ADDR == "localhost"}', 6)
         self._test_filter2('?*{VI_ATTR_TCPIP_DEVICE_NAME == "inst1"}', 5)
         self._test_filter2("?*{VI_ATTR_TCPIP_PORT == 10001}", 6)
@@ -693,6 +693,29 @@ class TestFilters(BaseTestCase):
         self._test_filter2("?*{VI_ATTR_PXI_CHASSIS == 1}", 11)
         self._test_filter2("?*{VI_ATTR_MAINFRAME_LA == 1}", 13, 14)
         self._test_filter2("?*{VI_ATTR_MAINFRAME_LA == 1 && VI_test == 1}", 13, 14)
+
+    def test_filter2_interface_numbers(self):
+        resources = (
+            "USB0::0x1112::0x2223::0x1234::2::INSTR",
+            "PXI3::1::BACKPLANE",
+            "VICP::192.168.0.1::INSTR",
+        )
+
+        class MockedResource:
+            def get_visa_attribute(self, attr):
+                assert attr == "VI_ATTR_INTF_NUM"
+                return 5
+
+            def close(self):
+                pass
+
+        def query(expr):
+            return rname.filter2(resources, expr, lambda x: MockedResource())
+
+        assert query("?*{VI_ATTR_USB_INTFC_NUM == 2}") == resources[:1]
+        assert query("?*{VI_ATTR_INTF_NUM == 0}") == resources[:1]
+        assert query("?*{VI_ATTR_INTF_NUM == 3}") == resources[1:2]
+        assert query("?*{VI_ATTR_INTF_NUM == 5}") == resources[2:]
 
     def test_bad_filter(self):
         with pytest.raises(errors.VisaIOError) as e:
