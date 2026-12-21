@@ -334,13 +334,15 @@ def from_ascii_block(
         Parsed data.
 
     """
-    if isinstance(separator, str) and separator:
-        # Some instruments put a separator after the last value. The read
-        # termination may still follow it: drop both, numpy would read the
-        # whitespace as an extra -1.
+    # Some instruments put a separator after the last value. The read
+    # termination may still follow it: drop both, numpy would read the
+    # whitespace as an extra -1. rstrip also eats the separator's own
+    # trailing whitespace (", "), so match it without that.
+    trailing = separator.rstrip() if isinstance(separator, str) else ""
+    if trailing:
         stripped = ascii_data.rstrip()
-        if stripped.endswith(separator):
-            ascii_data = stripped[: -len(separator)]
+        if stripped.endswith(trailing):
+            ascii_data = stripped[: -len(trailing)]
 
     if (
         _use_numpy_routines(container)

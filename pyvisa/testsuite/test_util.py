@@ -372,14 +372,17 @@ class TestParser(BaseTestCase):
 
         self.round_trip_block_conversion(values, tb, fb, "block=ascii, fmt=" + fmt)
 
-    @pytest.mark.parametrize("ending", [",\n", ",\r\n", ", "])
+    @pytest.mark.parametrize("separator", [",", ", ", "; "])
+    @pytest.mark.parametrize("termination", ["\n", "\r\n", " "])
     @pytest.mark.parametrize("fmt", ["d", "f"])
-    def test_trailing_separator_and_termination_ascii_block(self, fmt, ending):
+    def test_trailing_separator_and_termination_ascii_block(
+        self, fmt, termination, separator
+    ):
         values = [1, -2, 3]
-        block = util.to_ascii_block(values, fmt, ",") + ending
+        block = util.to_ascii_block(values, fmt, separator) + separator + termination
         containers = (list, tuple) + ((np.array,) if np else ())
         for cont in containers:
-            assert list(util.from_ascii_block(block, fmt, ",", cont)) == values
+            assert list(util.from_ascii_block(block, fmt, separator, cont)) == values
 
     @pytest.mark.skipif(np is None, reason="NumPy is not present")
     def test_large_integer_ascii_block(self):
