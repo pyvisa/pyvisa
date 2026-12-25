@@ -386,8 +386,12 @@ def to_ascii_block(
         separator = separator.join
 
     if isinstance(converter, str):
-        converter = "%" + converter
-        block = separator(converter % val for val in iterable)
+        if converter.endswith("b"):
+            # printf-style formatting has no binary code, format() does
+            block = separator(format(val, converter) for val in iterable)
+        else:
+            converter = "%" + converter
+            block = separator(converter % val for val in iterable)
     else:
         block = separator(converter(val) for val in iterable)
     return block
