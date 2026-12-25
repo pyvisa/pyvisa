@@ -11,6 +11,9 @@ from pyvisa import shell
 class FakeResource:
     """Resource recording the messages sent through the shell."""
 
+    read_termination = "\n"
+    write_termination = "\r\n"
+
     def __init__(self):
         self.sent = []
 
@@ -73,3 +76,26 @@ def test_query_prints_the_response(visa_shell, capsys):
     visa_shell.onecmd("query *IDN?")
     assert visa_shell.current.sent == [("query", "*IDN?")]
     assert capsys.readouterr().out == "Response: answer\n"
+
+
+def test_termchar_without_argument_only_prints_the_current_values(visa_shell, capsys):
+    visa_shell.onecmd("termchar")
+    assert capsys.readouterr().out == "Termchar read: LF write: CRLF\n"
+
+
+@pytest.mark.parametrize(
+    "args, read_termination, write_termination",
+    [("CR", "\r", "\r"), ("LF CRLF", "\n", "\r\n"), ("None", None, None)],
+)
+def test_termchar_sets_the_termination_characters(
+    visa_shell, capsys, args, read_termination, write_termination
+):
+    visa_shell.onecmd(f"termchar {args}")
+    assert capsys.readouterr().out == "Done\n"
+    assert visa_shell.current.read_termination == read_termination
+    assert visa_shell.current.write_termination == write_termination
+
+
+def test_termchar_reports_an_unknown_character(visa_shell, capsys):
+    visa_shell.onecmd("termchar TAB")
+    assert capsys.readouterr().out == "use CR, LF, CRLF, NUL or None to set termchar\n"
