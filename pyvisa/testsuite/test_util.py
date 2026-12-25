@@ -359,6 +359,19 @@ class TestParser(BaseTestCase):
 
             self.round_trip_block_conversion(values, tb, fb, msg)
 
+    @pytest.mark.parametrize("fmt", ["b", "08b", "o", "x", "X"])
+    def test_integer_base_ascii_block(self, fmt):
+        values = list(range(-3, 99))
+        conv = fmt[-1]
+
+        def tb(values):
+            return util.to_ascii_block(values, fmt, ",")
+
+        def fb(block, cont):
+            return util.from_ascii_block(block, conv, ",", cont)
+
+        self.round_trip_block_conversion(values, tb, fb, "block=ascii, fmt=" + fmt)
+
     @pytest.mark.skipif(np is None, reason="NumPy is not present")
     def test_large_integer_ascii_block(self):
         values = [2**31, 3_000_000_000, -(2**31) - 1, 2**40]
