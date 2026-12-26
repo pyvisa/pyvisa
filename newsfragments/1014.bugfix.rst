@@ -1,0 +1,2 @@
+Stop ``pyvisa-shell`` from printing the usage hint of ``termchar`` after showing
+the current termination characters.

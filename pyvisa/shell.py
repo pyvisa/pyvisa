@@ -349,6 +349,7 @@ class VisaShell(cmd.Cmd):
                 print("Termchar read: {} write: {}".format(chr, chw))
             except Exception as e:
                 print(e)
+            return
 
         args = args.split(" ")
 
