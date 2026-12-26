@@ -1,0 +1,2 @@
+Ignore the read termination left after a trailing separator in ASCII values,
+instead of failing for a list and returning an extra ``-1`` for a NumPy array.

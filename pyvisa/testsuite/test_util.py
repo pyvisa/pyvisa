@@ -32,6 +32,16 @@ try:
 except ImportError:
     np = None
 
+ASCII_CONTAINERS = [
+    pytest.param(list, id="list"),
+    pytest.param(tuple, id="tuple"),
+    pytest.param(
+        getattr(np, "array", None),
+        marks=pytest.mark.skipif(np is None, reason="NumPy is not present"),
+        id="ndarray",
+    ),
+]
+
 #: Every advertised binary datatype that carries numbers. "s" is the only
 #: entry of BINARY_DATATYPES that maps to raw bytes instead.
 NUMERIC_DATATYPES = tuple(
@@ -371,6 +381,26 @@ class TestParser(BaseTestCase):
             return util.from_ascii_block(block, conv, ",", cont)
 
         self.round_trip_block_conversion(values, tb, fb, "block=ascii, fmt=" + fmt)
+
+    @pytest.mark.parametrize("container", ASCII_CONTAINERS)
+    @pytest.mark.parametrize("separator", [",", ", ", "; "])
+    @pytest.mark.parametrize("termination", ["\n", "\r\n", " "])
+    @pytest.mark.parametrize("fmt", ["d", "f"])
+    def test_trailing_separator_and_termination_ascii_block(
+        self, fmt, termination, separator, container
+    ):
+        values = [1, -2, 3]
+        block = util.to_ascii_block(values, fmt, separator) + separator + termination
+        parsed = util.from_ascii_block(block, fmt, separator, container)
+        assert list(parsed) == values
+
+    @pytest.mark.parametrize("container", ASCII_CONTAINERS)
+    @pytest.mark.parametrize("separator", [" ", "\t"])
+    def test_trailing_whitespace_separator_ascii_block(self, separator, container):
+        values = [1, -2, 3]
+        block = util.to_ascii_block(values, "d", separator) + separator
+        parsed = util.from_ascii_block(block, "d", separator, container)
+        assert list(parsed) == values
 
     @pytest.mark.skipif(np is None, reason="NumPy is not present")
     def test_large_integer_ascii_block(self):
