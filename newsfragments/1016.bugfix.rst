@@ -1,0 +1,2 @@
+Use the full payload size in IEEE, Rohde & Schwarz and HP binary block headers
+when writing multidimensional NumPy arrays with ``write_binary_values``.
