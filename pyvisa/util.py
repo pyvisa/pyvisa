@@ -370,6 +370,10 @@ def from_ascii_block(
     else:
         data = separator(ascii_data)
 
+    # The ndarray constructor interprets its first argument as a shape.
+    if np is not None and container is np.ndarray:
+        container = np.array
+
     return container([converter(raw_value) for raw_value in data])
 
 

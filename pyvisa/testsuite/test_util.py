@@ -409,6 +409,21 @@ class TestParser(BaseTestCase):
         assert list(util.from_ascii_block(block, "d", ",", np.array)) == values
         assert util.from_ascii_block(block, "d", ",", list) == values
 
+    @pytest.mark.skipif(np is None, reason="NumPy is not present")
+    @pytest.mark.parametrize(
+        "block, converter, separator, expected",
+        [
+            ("A,0,F", "x", ",", [10, 0, 15]),
+            ("ON,OFF", "s", ",", ["ON", "OFF"]),
+            ("1.5,2.5", float, ",", [1.5, 2.5]),
+            ("0;1;2", "d", lambda s: s.split(";"), [0, 1, 2]),
+        ],
+    )
+    def test_ndarray_ascii_block_fallback(self, block, converter, separator, expected):
+        parsed = util.from_ascii_block(block, converter, separator, np.ndarray)
+        assert isinstance(parsed, np.ndarray)
+        np.testing.assert_array_equal(parsed, expected)
+
     def test_non_integer_ascii_block(self):
         values = [val + 0.5 for val in range(99)]
         values = list(range(99))
