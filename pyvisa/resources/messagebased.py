@@ -290,7 +290,8 @@ class MessageBasedResource(Resource):
         message : str
             The header of the message to be sent.
         values : Sequence[Any]
-            Data to be written to the device.
+            Data to be written to the device. For multidimensional NumPy arrays,
+            use ``np.ravel`` to choose the element order before writing.
         datatype : util.BINARY_DATATYPES, optional
             The format string for a single element. See struct module.
         is_big_endian : bool, optional

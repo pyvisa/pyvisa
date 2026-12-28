@@ -1083,6 +1083,11 @@ def to_binary_block(
 
     if _use_numpy_routines(type(iterable)):
         assert np and isinstance(iterable, np.ndarray)  # For typing
+        if iterable.ndim > 1:
+            raise ValueError(
+                "Binary writes require a one-dimensional array. "
+                "Use np.ravel() to flatten the array before writing."
+            )
         return header + iterable.astype(_numpy_datatype(endianess, datatype)).tobytes()
 
     array_length = len(iterable)

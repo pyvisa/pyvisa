@@ -539,6 +539,27 @@ class TestParser(BaseTestCase):
                 offset, declared = util.parse_hp_block_header(block, endi)
                 assert len(block) - offset == declared, "hp, " + msg
 
+    @pytest.mark.parametrize(
+        "to_block",
+        [
+            util.to_ieee_block,
+            util.to_rs_block,
+            util.to_hp_block,
+            partial(util.to_binary_block, header=b"", is_big_endian=False),
+        ],
+    )
+    def test_multidimensional_binary_block(self, to_block):
+        """Callers must choose the element order before writing an array."""
+        if np is None:
+            pytest.skip("numpy is not installed")
+        values = np.arange(6).reshape(2, 3)
+        with pytest.raises(ValueError, match="ravel"):
+            to_block(values, datatype="h")
+        flattened = np.ravel(values)
+        assert to_block(flattened, datatype="h") == to_block(
+            list(range(6)), datatype="h"
+        )
+
     def test_binary_block_does_not_depend_on_container(self):
         """The bytes put on the wire must not depend on the output container."""
         if np is None:
