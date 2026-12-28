@@ -1,2 +1,4 @@
-Use the full payload size in IEEE, Rohde & Schwarz and HP binary block headers
-when writing multidimensional NumPy arrays with ``write_binary_values``.
+Binary writes now reject multidimensional NumPy arrays, including when
+using ``header_fmt="empty"``, which previously wrote them in C order.
+Use ``np.ravel(values)`` to preserve that order or specify the desired
+order explicitly before calling ``write_binary_values``.

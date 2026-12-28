@@ -525,20 +525,25 @@ class TestParser(BaseTestCase):
                 assert len(block) - offset == declared, "hp, " + msg
 
     @pytest.mark.parametrize(
-        "to_block", [util.to_ieee_block, util.to_rs_block, util.to_hp_block]
+        "to_block",
+        [
+            util.to_ieee_block,
+            util.to_rs_block,
+            util.to_hp_block,
+            partial(util.to_binary_block, header=b"", is_big_endian=False),
+        ],
     )
     def test_multidimensional_binary_block(self, to_block):
-        """A block contains all elements of the array in C order."""
+        """Callers must choose the element order before writing an array."""
         if np is None:
             pytest.skip("numpy is not installed")
         values = np.arange(6).reshape(2, 3)
-        assert to_block(values, "h") == to_block(list(range(6)), "h")
-
-    def test_multidimensional_hp_block_too_large(self):
-        if np is None:
-            pytest.skip("numpy is not installed")
-        with pytest.raises(OverflowError):
-            util.to_hp_block(np.zeros((128, 256)), "h")
+        with pytest.raises(ValueError, match="ravel"):
+            to_block(values, datatype="h")
+        flattened = np.ravel(values)
+        assert to_block(flattened, datatype="h") == to_block(
+            list(range(6)), datatype="h"
+        )
 
     def test_binary_block_does_not_depend_on_container(self):
         """The bytes put on the wire must not depend on the output container."""

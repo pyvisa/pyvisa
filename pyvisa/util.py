@@ -439,18 +439,6 @@ def _element_size(datatype: BINARY_DATATYPES) -> int:
     return struct.calcsize("<" + datatype)
 
 
-def _binary_data_length(
-    iterable: Sequence[Union[int, float]], datatype: BINARY_DATATYPES
-) -> int:
-    """Size of the payload after converting all elements to the wire datatype."""
-    # ndarray.tobytes() writes every element, but len() only counts the first axis.
-    if np is not None and isinstance(iterable, np.ndarray):
-        count = iterable.size
-    else:
-        count = len(iterable)
-    return count * _element_size(datatype)
-
-
 def _numpy_datatype(endianess: str, datatype: BINARY_DATATYPES) -> str:
     """Numpy dtype string matching the struct standard-mode size of datatype."""
     return endianess + _NUMPY_DATATYPES.get(datatype, datatype)
@@ -1091,6 +1079,11 @@ def to_binary_block(
 
     if _use_numpy_routines(type(iterable)):
         assert np and isinstance(iterable, np.ndarray)  # For typing
+        if iterable.ndim > 1:
+            raise ValueError(
+                "Binary writes require a one-dimensional array. "
+                "Use np.ravel() to flatten the array before writing."
+            )
         return header + iterable.astype(_numpy_datatype(endianess, datatype)).tobytes()
 
     array_length = len(iterable)
@@ -1127,7 +1120,9 @@ def to_ieee_block(
         Binary block of data preceded by the specified header
 
     """
-    data_length = _binary_data_length(iterable, datatype)
+    array_length = len(iterable)
+    element_length = _element_size(datatype)
+    data_length = array_length * element_length
 
     number_of_digits_in_data_length = f"{len(str(data_length)):X}"
 
@@ -1172,7 +1167,9 @@ def to_rs_block(
         Binary block of data preceded by the specified header
 
     """
-    data_length = _binary_data_length(iterable, datatype)
+    array_length = len(iterable)
+    element_length = _element_size(datatype)
+    data_length = array_length * element_length
 
     header = f"#({data_length:d})"
 
@@ -1201,7 +1198,9 @@ def to_hp_block(
         Binary block of data preceded by the specified header
 
     """
-    data_length = _binary_data_length(iterable, datatype)
+    array_length = len(iterable)
+    element_length = _element_size(datatype)
+    data_length = array_length * element_length
 
     if data_length >= 2**16:
         msg = (
