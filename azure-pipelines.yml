@@ -42,7 +42,8 @@ steps:
       echo Activate environment
       conda activate test_
       echo Install pytest and co
-      pip install pytest pytest-azurepipelines pytest-cov
+      python -m pip install --upgrade pip
+      pip install --group test pytest-azurepipelines
       echo Run pytest
       python -X dev -m pytest --pyargs pyvisa --cov pyvisa --cov-report xml -v
     displayName: "Run tests"

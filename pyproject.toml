@@ -43,6 +43,26 @@
     pyvisa-shell = "pyvisa.cmd_line_tools:visa_shell"
     pyvisa-info  = "pyvisa.cmd_line_tools:visa_info"
 
+[dependency-groups]
+  lint = [
+    "mypy",
+    "ruff",
+  ]
+  test = [
+    "numpy",
+    "pytest",
+    "pytest-cov",
+  ]
+  docs = [
+    "sphinx>=4",
+    "sphinx-rtd-theme>=1",
+  ]
+  dev = [
+    { include-group = "lint" },
+    { include-group = "test" },
+    { include-group = "docs" },
+  ]
+
 [build-system]
   requires      = ["hatchling", "hatch-vcs"]
   build-backend = "hatchling.build"
