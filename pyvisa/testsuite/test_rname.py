@@ -110,9 +110,11 @@ class TestResourceName(BaseTestCase):
         assert "The syntax is" in e.exconly()
 
         # Test handling no part situation
-        with pytest.raises(rname.InvalidResourceName) as e:
-            rname.ResourceName.from_string("ASRL")
-        assert "The syntax is" in e.exconly()
+        for name in ("ASRL", "VICP", "vicp"):
+            with pytest.raises(rname.InvalidResourceName) as e:
+                rname.ResourceName.from_string(name)
+            assert "not enough parts" in e.exconly()
+            assert "The syntax is" in e.exconly()
 
     def test_creation_from_kwargs(self):
         """Test error handling when creating a name from a kwargs."""
