@@ -47,6 +47,8 @@
   lint = [
     "mypy",
     "ruff",
+    "numpy",
+    "pytest",
   ]
   test = [
     "numpy",
