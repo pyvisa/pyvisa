@@ -3122,19 +3122,32 @@ class ResourceManager(object):
         ResourceManager instances. This call will also be triggered by the
         context manager protocol and destructor.
 
+        If closing a resource fails, e.g. because the instrument is no longer
+        connected, the other resources and the resource manager are still closed
+        before the first error is raised.
+
         """
         atexit.unregister(self._atexit_handler)
+        first_error: Optional[Exception] = None
         try:
             logger.debug("Closing ResourceManager (session: %s)", self.session)
             # Cleanly close all resources when closing the manager.
             for resource in self._created_resources:
-                resource.close()
+                try:
+                    resource.close()
+                except Exception as e:
+                    logger.debug("Closing %s failed", resource, exc_info=True)
+                    if first_error is None:
+                        first_error = e
             self.visalib.close(self.session)
             # mypy don't get that we can set a value we cannot get
             self.session = None  # type: ignore
             self.visalib.resource_manager = None
         except errors.InvalidSession:
             pass
+
+        if first_error is not None:
+            raise first_error
 
     def list_resources(self, query: str = "?*::INSTR") -> Tuple[str, ...]:
         r"""Return a tuple of all connected devices matching query.
