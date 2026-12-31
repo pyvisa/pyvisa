@@ -424,6 +424,26 @@ class TestParser(BaseTestCase):
         assert isinstance(parsed, np.ndarray)
         np.testing.assert_array_equal(parsed, expected)
 
+    @pytest.mark.skipif(np is None, reason="NumPy is not present")
+    @pytest.mark.parametrize("converter", ["d", "f"])
+    @pytest.mark.parametrize(
+        "block", ["1,2,OVLD,4", "1,,3", "1, ,3", "CURVE 1,2,3", "1,2V"]
+    )
+    def test_invalid_value_ndarray_ascii_block(self, block, converter):
+        """The values before an invalid one must not be returned as the result."""
+        for container in (np.array, np.ndarray, list):
+            with pytest.raises(ValueError):
+                util.from_ascii_block(block, converter, ",", container)
+
+    @pytest.mark.skipif(np is None, reason="NumPy is not present")
+    @pytest.mark.parametrize("converter", ["d", "f"])
+    @pytest.mark.parametrize("block", ["", "\n", "\r\n", " "])
+    def test_empty_ndarray_ascii_block(self, block, converter):
+        """An empty answer has no values, NumPy reads -1.0 out of whitespace."""
+        parsed = util.from_ascii_block(block, converter, ",", np.array)
+        assert isinstance(parsed, np.ndarray)
+        assert parsed.shape == (0,)
+
     def test_non_integer_ascii_block(self):
         values = [val + 0.5 for val in range(99)]
         values = list(range(99))

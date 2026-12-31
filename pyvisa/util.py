@@ -351,7 +351,12 @@ def from_ascii_block(
         and converter in _np_converters
     ):
         assert np  # for typing
-        return np.fromstring(ascii_data, _np_converters[converter], sep=separator)
+        # Do not use np.fromstring: NumPy < 2.3 only warns when it stops at a
+        # value it cannot read, and it reads a number out of a blank one.
+        values = ascii_data.split(separator.strip() or None)
+        if not ascii_data.strip():
+            values = []
+        return np.array(values, dtype=_np_converters[converter])
 
     if isinstance(converter, str):
         try:
