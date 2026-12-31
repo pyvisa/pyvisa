@@ -97,6 +97,18 @@ class InvalidResourceName(ValueError):
         return self.msg
 
 
+def _split_parts(name: str) -> List[str]:
+    """Split a resource name at "::", but not inside an IPv6 address in brackets."""
+    parts: List[str] = []
+    for part in name.split("::"):
+        # An IPv6 address contains "::" at most once, so it is cut in two at most.
+        if parts and re.match(r"\[[^]]*$", parts[-1]) and part.endswith("]"):
+            parts[-1] += "::" + part
+        else:
+            parts.append(part)
+    return parts
+
+
 T = TypeVar("T", bound=Type["ResourceName"])
 
 
@@ -196,7 +208,7 @@ class _ResourceNameBase:
             if len(resource_name) == len(interface_type):
                 parts = []
             else:
-                parts = resource_name[len(interface_type) :].split("::")
+                parts = _split_parts(resource_name[len(interface_type) :])
 
             # Try to match the last part of the resource name to
             # one of the known resource classes for the given interface type.
@@ -477,7 +489,7 @@ class TCPIPInstr(ResourceName):
     #: Board to use.
     board: str = "0"
 
-    #: Host address of the device (IPv4 or host name)
+    #: Host address of the device (IPv4, IPv6 in square brackets or host name)
     host_address: str = ""
 
     #: LAN device name of the device
@@ -523,7 +535,7 @@ class TCPIPSocket(ResourceName):
     #: Board to use
     board: str = "0"
 
-    #: Host address of the device (IPv4 or host name)
+    #: Host address of the device (IPv4, IPv6 in square brackets or host name)
     host_address: str = ""
 
     #: Port on which to establish the connection
