@@ -1,0 +1,2 @@
+Consolidate development, lint, test, and documentation dependencies into
+dependency groups in ``pyproject.toml``.
