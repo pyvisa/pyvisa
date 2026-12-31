@@ -379,6 +379,26 @@ class TestParsers(BaseTestCase):
             canonical_resource_name="TCPIP3::1.2.3.4::inst3::INSTR",
         )
 
+        self._parse_test(
+            "TCPIP::[fe80::1]::hislip0::INSTR",
+            interface_type="TCPIP",
+            resource_class="INSTR",
+            host_address="[fe80::1]",
+            board="0",
+            lan_device_name="hislip0",
+            canonical_resource_name="TCPIP0::[fe80::1]::hislip0::INSTR",
+        )
+
+        self._parse_test(
+            "TCPIP2::[::1]",
+            interface_type="TCPIP",
+            resource_class="INSTR",
+            host_address="[::1]",
+            board="2",
+            lan_device_name="inst0",
+            canonical_resource_name="TCPIP2::[::1]::inst0::INSTR",
+        )
+
     def test_vicp_intr(self):
         self._parse_test(
             "VICP::192.168.134.102",
@@ -436,6 +456,21 @@ class TestParsers(BaseTestCase):
             port="999",
             canonical_resource_name="TCPIP2::1.2.3.4::999::SOCKET",
         )
+
+        self._parse_test(
+            "TCPIP::[2001:db8::5]::5025::SOCKET",
+            interface_type="TCPIP",
+            resource_class="SOCKET",
+            host_address="[2001:db8::5]",
+            board="0",
+            port="5025",
+            canonical_resource_name="TCPIP0::[2001:db8::5]::5025::SOCKET",
+        )
+
+    @pytest.mark.parametrize("host", ["fe80::1", "[fe80::1", "fe80::1]"])
+    def test_tcpip_socket_ipv6_without_brackets(self, host):
+        with pytest.raises(rname.InvalidResourceName, match="too many parts"):
+            rname.parse_resource_name(f"TCPIP::{host}::5025::SOCKET")
 
     @pytest.mark.parametrize(
         ("port", "message"),

@@ -133,6 +133,10 @@ TCPIP::dev.company.com::INSTR     A TCP/IP device using VXI-11 or LXI located at
 TCPIP0::1.2.3.4::999::SOCKET      Raw TCP/IP access to port 999 at the specified
                                   IP address.
 --------------------------------  ---------------------------------------------
+TCPIP0::[fe80::1]::999::SOCKET    Raw TCP/IP access to port 999 at the specified
+                                  IPv6 address, which must be in square
+                                  brackets.
+--------------------------------  ---------------------------------------------
 USB::0x1234::125::A22-5::INSTR    A USB Test & Measurement class device with
                                   manufacturer ID 0x1234, model code 125, and
                                   serial number A22-5. This uses the device's
