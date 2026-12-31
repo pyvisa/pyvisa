@@ -55,15 +55,15 @@ submitting a patch. You have multiple options to do so:
 This will run all the above mentioned tools run when you commit your changes.
 
 - Install and run each tool independently. You can install all of them using pip
-  and the `dev_requirements.txt` file. You can a look at the CIs configurations
-  (in .github/workflows/ci.yml). Thoses tools are:
+  with the `dev` dependency group in `pyproject.toml`. You can look at the CI
+  configuration (in .github/workflows/ci.yml). Those tools are:
 
     - ruff: Code formatting and linting
     - mypy: Typing
 
 Finally if editing docstring, please note that PyVISA uses Numpy style docstring.
 In order to build the documentation you will need to install `sphinx` and
-`sphinx_rtd_theme`. Both are listed in `dev_requirements.txt`.
+`sphinx_rtd_theme`. Both are listed in the `docs` dependency group.
 
 
 Contributing to an existing backend

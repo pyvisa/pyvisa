@@ -10,6 +10,10 @@ build:
   os: ubuntu-lts-latest
   tools:
     python: "3.14"
+  jobs:
+    post_create_environment:
+      - python -m pip install --upgrade pip
+      - python -m pip install --group docs
 
 # Build documentation in the docs/source directory with Sphinx
 sphinx:
@@ -22,6 +26,5 @@ formats:
 # Optionally declare the Python requirements required to build your docs
 python:
    install:
-     - requirements: docs/requirements.txt
      - method: pip
        path: .
