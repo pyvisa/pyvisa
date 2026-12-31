@@ -179,6 +179,16 @@ class TestHighlevel(BaseTestCase):
                 constants.InterfaceType.unknown, 0, None, None, None
             )
 
+    @pytest.mark.parametrize("name", ["VICP", "vicp"])
+    def test_base_class_parse_resource_bare_vicp(self, name):
+        lib = highlevel.VisaLibraryBase("test")
+        for parse in (lib.parse_resource, lib.parse_resource_extended):
+            info, status = parse(None, name)
+            assert status == constants.StatusCode.error_invalid_resource_name
+            assert info == highlevel.ResourceInfo(
+                constants.InterfaceType.unknown, 0, None, None, None
+            )
+
     def test_specifying_path_open_visa_library(self, caplog):
         """Test handling a specified path in open_visa_library."""
         with caplog.at_level(logging.DEBUG):

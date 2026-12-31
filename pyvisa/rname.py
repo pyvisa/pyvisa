@@ -304,7 +304,7 @@ class ResourceName(_ResourceNameBase):
         """Construct a resource name from a list of parts."""
 
         resource_parts = fields(cls)
-        if len(parts) < sum(1 for f in resource_parts if f.default):
+        if not parts or len(parts) < sum(1 for f in resource_parts if f.default):
             raise ValueError("not enough parts")
         elif len(parts) > len(resource_parts):
             raise ValueError("too many parts")
