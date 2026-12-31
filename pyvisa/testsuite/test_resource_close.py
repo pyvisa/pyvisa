@@ -118,3 +118,54 @@ def test_close_success_is_idempotent(opened_resource):
     library.reset_mock()
     resource.close()
     assert library.mock_calls == []
+
+
+@pytest.mark.parametrize(
+    "error",
+    [
+        errors.VisaIOError(constants.StatusCode.error_connection_lost),
+        RuntimeError("backend failure"),
+    ],
+)
+def test_manager_close_closes_other_resources_after_a_failure(opened_resource, error):
+    library, manager, first = opened_resource
+    others = []
+    for session in (3, 4):
+        library.open.return_value = (session, constants.StatusCode.success)
+        others.append(
+            manager.open_resource(
+                f"TCPIP::192.0.2.{session}::INSTR", resource_pyclass=resources.Resource
+            )
+        )
+
+    def fail_for_first(session, *args):
+        if session == first.session:
+            raise error
+
+    library.disable_event.side_effect = fail_for_first
+    with pytest.raises(type(error)) as caught:
+        manager.close()
+
+    assert caught.value is error
+    closed = [args[0] for args, _ in library.close.call_args_list]
+    assert sorted(closed) == [1, 3, 4]
+    assert closed[-1] == 1
+    for resource in others:
+        with pytest.raises(errors.InvalidSession):
+            resource.session
+    with pytest.raises(errors.InvalidSession):
+        manager.session
+    assert library.resource_manager is None
+
+
+def test_manager_context_reports_a_failed_close(opened_resource):
+    library, manager, _ = opened_resource
+    error = errors.VisaIOError(constants.StatusCode.error_connection_lost)
+    library.disable_event.side_effect = error
+
+    with pytest.raises(errors.VisaIOError) as caught:
+        with manager:
+            pass
+
+    assert caught.value is error
+    library.close.assert_called_once_with(1)
