@@ -426,7 +426,9 @@ class TestParser(BaseTestCase):
 
     @pytest.mark.skipif(np is None, reason="NumPy is not present")
     @pytest.mark.parametrize("converter", ["d", "f"])
-    @pytest.mark.parametrize("block", ["1,2,OVLD,4", "1,,3", "CURVE 1,2,3", "1,2V"])
+    @pytest.mark.parametrize(
+        "block", ["1,2,OVLD,4", "1,,3", "1, ,3", "CURVE 1,2,3", "1,2V"]
+    )
     def test_invalid_value_ndarray_ascii_block(self, block, converter):
         """The values before an invalid one must not be returned as the result."""
         for container in (np.array, np.ndarray, list):

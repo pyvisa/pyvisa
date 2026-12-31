@@ -351,19 +351,12 @@ def from_ascii_block(
         and converter in _np_converters
     ):
         assert np  # for typing
-        # numpy reads a float out of whitespace, e.g. a lone termination.
+        # Do not use np.fromstring: NumPy < 2.3 only warns when it stops at a
+        # value it cannot read, and it reads a number out of a blank one.
+        values = ascii_data.split(separator.strip() or None)
         if not ascii_data.strip():
-            ascii_data = ""
-        with warnings.catch_warnings():
-            # NumPy < 2.3 only warns when it stops at a value it cannot read
-            # and returns the values before it.
-            warnings.simplefilter("error", DeprecationWarning)
-            try:
-                return np.fromstring(
-                    ascii_data, _np_converters[converter], sep=separator
-                )
-            except DeprecationWarning as e:
-                raise ValueError(str(e)) from None
+            values = []
+        return np.array(values, dtype=_np_converters[converter])
 
     if isinstance(converter, str):
         try:
